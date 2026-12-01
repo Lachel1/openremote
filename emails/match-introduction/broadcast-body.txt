@@ -1,1 +1,1 @@
-Hi there,
+Hi {{ subscriber.first_name | default: "there" }},

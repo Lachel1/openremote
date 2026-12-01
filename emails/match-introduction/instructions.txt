@@ -1,0 +1,12 @@
+HOW TO USE IN KIT
+
+1. Open https://app.kit.com/account/email_layout_templates/new and choose Create HTML Template.
+2. Name it OpenRemote Match - CV audience introduction.
+3. Replace the template editor contents with all of kit-template.html (or kit-template.txt). Save.
+4. Create a Broadcast and select this template. The campaign copy is already in the template. Enter only "Hi there," in the broadcast message editor. That editable greeting appears through Kit's required message_content field. Do not paste the campaign copy again.
+5. Use the supplied subject and preview text. Set From/Reply-to to rachel@openremote.net once verified in Kit. Check that your Kit account mailing address is populated.
+6. Send yourself a test. Check phone layout, image, sales-page button and resolved footer. Select only marketing-consented recipients before sending.
+
+No price or access-duration line is included. This is a campaign-specific template, not a global default for unrelated broadcasts. No email has been sent or scheduled. The dashboard image comes from the existing privacy-reviewed product demonstration; roles shown are recorded examples, not current inventory promises.
+
+Verified against Kit's published requirements for message_content, unsubscribe_url and address. Browser layout checks are not inbox rendering or a successful import into Kit. Kit/Gmail/Outlook test sends remain necessary.

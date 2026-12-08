@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -20,7 +21,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
 
     runs-on: ubuntu-latest
 
@@ -37,8 +38,36 @@ jobs:
           path: .
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Wait for uploaded site artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED_ARTIFACT"; then
+              # Artifact listing and Pages' artifact service can settle at different times.
+              sleep 5
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Uploaded site artifact did not become visible within the bounded wait."
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Retry publication once after service propagation
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+
+      - name: Deploy to GitHub Pages (final attempt)
+        if: steps.deployment.outcome == 'failure'
+        id: deployment_retry
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
